@@ -1,0 +1,12 @@
+# bench-phoenix
+- Elixir 1.18.4 / OTP 28 (build image elixir:1.18), runtime debian:trixie-slim, image 234 MB, idle RSS ~137 MiB.
+- Phoenix 1.8.17 on Bandit 1.15.0 (Bandit.PhoenixAdapter), Jason 1.4.5, Joken 2.8.0 (HS256 plug, verify_and_validate; exp/iat checked).
+- Ecto SQL 3.15.0 + Postgrex 0.23.0; schemas mapped onto existing tables, no migrations. Pool = POOL_SIZE (one Repo).
+- /parts: join + preload store in ONE query. /me/orders: join parts, select map. /queries: n separate Repo.get calls.
+- POST /orders: schemaless changeset (cast/validate_number) -> 422; Repo.transaction + lock("FOR UPDATE"), changeset update (updated_at autogen), insert order.
+- Realtime: Phoenix Channels, UserSocket at /socket/websocket (V2 JSON serializer), topic bench, Endpoint.broadcast!("bench","ping",%{t}).
+- k6-ws-adapter.js: phx_join on open, heartbeat every 30 s, parsePing reads [_,_, "bench","ping",{t}]. ws-smoke.js: 5/5 received.
+- Logging: logger :warning, config :phoenix, :logger false, no Plug.Logger/Telemetry in endpoint.
+- Project hand-written (equivalent to phx.new --no-html --no-assets --no-mailer --no-dashboard --no-gettext --no-ecto-migrations), no generator archive needed.
+- BEAM schedulers auto-detect the 2-CPU cpuset; no VM flag tuning.
+- build.sh: mix release in capped elixir:1.18 container (deps/_build/.home in this folder), then docker build copies the release. ~49 s warm-from-cold deps.

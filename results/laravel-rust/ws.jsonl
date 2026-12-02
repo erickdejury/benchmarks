@@ -1,0 +1,3 @@
+{"clients":1000,"opened":1000,"delivered_pct":100,"p50":13,"p95":33,"p99":56,"max":73}
+{"clients":2000,"opened":2000,"delivered_pct":100,"p50":21,"p95":43,"p99":50,"max":54}
+{"clients":5000,"opened":5000,"delivered_pct":100,"p50":56,"p95":117,"p99":297,"max":416}

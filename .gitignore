@@ -1,0 +1,21 @@
+# build outputs and caches
+phoenix/_build/
+phoenix/deps/
+phoenix/.home/
+nest/node_modules/
+nest/dist/
+nest/.npm-cache/
+nest/.home/
+laravel-rust/target/
+laravel-rust/.cargo-home/
+go/bin/
+go/.gocache/
+go/.gomod/
+go/.config/
+*.log
+# generated per run
+k6/tokens.json
+k6/tokens.txt
+results/*/.stats
+results/*/.wrk
+results/*/.ws.json

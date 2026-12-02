@@ -1,0 +1,9 @@
+{"rate":500,"rps":489,"p50":1.29,"p95":2.82,"p99":3.35,"max":4.32,"err":0,"appCpu":15,"pgCpu":0,"appMemMiB":168}
+{"rate":1000,"rps":975,"p50":1.31,"p95":2.79,"p99":3.5,"max":5.95,"err":0,"appCpu":28,"pgCpu":0,"appMemMiB":169}
+{"rate":2000,"rps":1947,"p50":1.25,"p95":2.71,"p99":3.33,"max":4.1,"err":0,"appCpu":42,"pgCpu":0,"appMemMiB":167}
+{"rate":4000,"rps":3840,"p50":1.72,"p95":2.93,"p99":3.56,"max":5.29,"err":0,"appCpu":33,"pgCpu":0,"appMemMiB":171}
+{"rate":8000,"rps":7902,"p50":0.95,"p95":1.74,"p99":2.01,"max":7.87,"err":0,"appCpu":152,"pgCpu":0,"appMemMiB":171}
+{"rate":16000,"rps":15799,"p50":1.04,"p95":1.98,"p99":2.29,"max":13.51,"err":0,"appCpu":183,"pgCpu":0,"appMemMiB":171}
+{"rate":32000,"rps":31595,"p50":1.19,"p95":2.37,"p99":2.84,"max":6.83,"err":0,"appCpu":211,"pgCpu":0,"appMemMiB":171}
+{"rate":64000,"rps":62309,"p50":1.42,"p95":2.72,"p99":3.37,"max":8.64,"err":0,"appCpu":356,"pgCpu":0,"appMemMiB":179}
+{"rate":128000,"rps":124590,"p50":3.14,"p95":34.46,"p99":69.38,"max":184.32,"err":0,"appCpu":370,"pgCpu":0,"appMemMiB":173}

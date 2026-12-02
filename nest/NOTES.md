@@ -1,0 +1,13 @@
+# bench-nest
+- Versions: Node 22.23.4, @nestjs/core 11.2.12, express 5.2.1, typeorm 0.3.31, pg 8.23.1, ws 8.21.2, class-validator 0.14.4. Image 347MB (node:22-alpine + 92MB prod node_modules).
+- NestJS 11 on @nestjs/platform-express (Express 5), Node 22 (node:22-alpine), compiled with tsc, NODE_ENV=production, prod deps only in image.
+- Data: TypeORM 0.3 + pg (node-postgres), entities mapped onto existing tables, `synchronize: false`, `parseInt8: true` so bigint ids are JSON numbers.
+- Joins: QueryBuilder `innerJoinAndSelect` (parts+store) / `innerJoin`+`addSelect` (orders+part name), one query each, `limit/offset`.
+- Orders: `dataSource.transaction` + `findOne(..., lock: { mode: 'pessimistic_write' })` (SELECT ... FOR UPDATE), then `update` + `save`.
+- Validation: class-validator DTOs + global ValidationPipe, exceptionFactory -> 422 `{"error":"invalid","fields":{...}}`.
+- Auth: @nestjs/jwt `verifyAsync` (HS256) in a CanActivate guard; 401 `{"error":"unauthorized"}`.
+- /queries: n separate `findOneBy` calls issued concurrently (Promise.all), each its own query.
+- Realtime: @nestjs/websockets gateway + @nestjs/platform-ws (WsAdapter) at `ws://host:8080/ws`; client sends `{"event":"subscribe","data":"bench"}`, server pushes `{"event":"ping","data":{"t":..}}`.
+- Cluster: primary forks WORKERS (default 2) workers via node:cluster (port shared round-robin); each worker pool = floor(POOL_SIZE/WORKERS).
+- LIMITATION: broadcast reaches only subscribers on the worker that received POST /broadcast; no cross-worker fan-out (needs Redis/IPC adapter). WS benchmark must use WORKERS=1.
+- Logger: ['error','warn'] only, no request logging.

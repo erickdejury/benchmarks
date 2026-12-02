@@ -1,0 +1,13 @@
+# Laravel Rust bench app
+- Framework: laravel-rust 0.1.4 (beta, crate features `database-postgres` + `reverb`, no inertia/minijinja), rustc 1.100.1 (rust:1-slim-bookworm), axum 0.8.9, sqlx 0.9.1, jsonwebtoken 9.3.1, Laravel CLI not needed (plain `cargo build --release`). Skeleton = github.com/laravel/rust (0.x).
+- Server: the framework's Axum/Tokio HTTP server (`SERVER_HOST/SERVER_PORT`; entrypoint maps `PORT`). mimalloc allocator as in the skeleton.
+- Data layer: `#[model]` Part/Store/Order (sqlx 0.9 Postgres underneath). Eager loading `.with(Part::store)` / `.with(Order::part)` (2 queries, no N+1), route model binding for `/parts/{part}`, `lock_for_update()` + `update!(part { stock -= q })` + `create!(Order {..})` inside `db::transaction`. /queries: n sequential `Part::find_or_fail`.
+- Pool: `src/config/database.rs` builds the default connection with `max_connections(POOL_SIZE)`; one pool, lazy.
+- Routes live in the `api` group with `api_prefix("")` (stateless, no session/CSRF, JSON errors).
+- Validation: `#[laravel::input]` + `#[validate(..)]` (`Valid<T>`); query strings via `#[laravel::query]` (`page`/`n` lenient defaults).
+- Error bodies: `with_errors` renderers map InvalidInput -> 422 `{"error":"invalid","errors":{..}}`, a `Status`-derived `InsufficientStock` -> 409, and a responder rewrites 401/404 to `{"error":"unauthorized"|"not_found"}`.
+- WORKAROUND auth: no built-in JWT. Idiomatic `RequestGuard` (`Authenticate::via::<JwtTokens>()`, `Authenticated<TokenUser>`) decoding HS256 with the `jsonwebtoken` 9 crate; the user is the token's `sub` (no DB lookup).
+- WORKAROUND realtime: Reverb is not mountable in the app router; it only runs as the `reverb:start` console command (docs call it a dev server; prod = Laravel Cloud managed Reverb). The container runs both processes from the same binary: HTTP on 8080, Reverb (Pusher protocol) on 8081. `POST /broadcast` uses `broadcast::public("bench").send_now("ping", {t})` (immediate HTTP publish to Reverb, no queue worker). The k6 adapter rewrites the port to 8081, subscribes with `pusher:subscribe` and sends `pusher:ping` every 25 s. Both processes share the container caps (2 CPU / 1 GB).
+- `t` is validated as f64, so `{"t":1}` is echoed as `1.0` (same number once parsed).
+- Logging: `LOG_LEVEL=warn`, `APP_ENV=production`, `APP_DEBUG=false`.
+- Runtime gotchas: production mode answers only the `APP_URL` host (run.sh sets `APP_URL=http://bench-laravel-rust:8080`, else 400), and the rustls HTTP client needs a CA bundle in the image even for plain-http Reverb. Image 183 MB (debian:bookworm-slim). Cold release build 8m29s at 2 CPUs.
